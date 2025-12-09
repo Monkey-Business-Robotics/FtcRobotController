@@ -21,8 +21,8 @@ public class Launcher {
 
     Telemetry telemetry;
 
-    public static double LAUNCH_SPEED_FAR = 0.7; // / 60 = RPM -> RPS
-    public static double LAUNCH_SPEED_CLOSE = 0.55;
+    public static double LAUNCH_SPEED_CLOSE = 3300;
+    public static double LAUNCH_SPEED_FAR = 2500;
     public static double DISTANCE_FAR = 3.5;
     public static double DISTANCE_CLOSE = 1.2;
 
@@ -31,13 +31,16 @@ public class Launcher {
     public static int TICKS_TO_RUN_BACK = 25;
 
     private static int ticks_since_ready_launch = 0;
+    private static double ENCODER_TICKS = 28;
+
+    public static PIDCoefficients launch_pid = new PIDCoefficients(0.007, 0, 0);
+    private static PIDControl pid_controller = new PIDControl(launch_pid, 0);
 
 
     public Launcher(HardwareMap hardwareMap, Telemetry telemetry) {
         launcher_a = hardwareMap.get(DcMotorEx.class, "launch_a");
         launcher_b = hardwareMap.get(DcMotorEx.class, "launch_b");
         intake = hardwareMap.get(DcMotor.class, "intake");
-
 
        // loading_servo = hardwareMap.get(Servo.class, "load_servo");
         launch_servo = hardwareMap.get(Servo.class, "launch_servo");
@@ -49,29 +52,41 @@ public class Launcher {
     }
 
     public void stop() {
+        launcher_a.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         launcher_a.setPower(0);
+        launcher_b.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         launcher_b.setPower(0);
+        pid_controller.reset();
         ticks_since_ready_launch = 0;
     }
 
     public void readyLaunch(double distance) {
         double launch_speed = ((LAUNCH_SPEED_FAR - LAUNCH_SPEED_CLOSE) / (DISTANCE_FAR - DISTANCE_CLOSE)) * (distance - DISTANCE_FAR) + LAUNCH_SPEED_FAR;
-        telemetry.addData("power", launch_speed);
+        double curr_speed = speed();
+        telemetry.addData("target speed", launch_speed);
+        telemetry.addData("speed", curr_speed);
         if (ticks_since_ready_launch < TICKS_TO_RUN_BACK) {
-            launcher_a.setPower(-launch_speed);
-            launcher_b.setPower(launch_speed);
+            launcher_a.setPower(-1);
+            launcher_b.setPower(1);
         } else {
-            launcher_a.setPower(launch_speed);
-            launcher_b.setPower(-launch_speed);
+            double power = pid_controller.update(launch_speed, curr_speed);
+            telemetry.addData("power", power);
+            launcher_a.setPower(-power);
+            launcher_b.setPower(power);
         }
         ticks_since_ready_launch ++;
     }
 
     public void readyLaunchAuto(double distance) {
         double launch_speed = ((LAUNCH_SPEED_FAR - LAUNCH_SPEED_CLOSE) / (DISTANCE_FAR - DISTANCE_CLOSE)) * (distance - DISTANCE_FAR) + LAUNCH_SPEED_FAR;
-        telemetry.addData("power", launch_speed);
-        launcher_a.setPower(launch_speed);
-        launcher_b.setPower(-launch_speed);
+        double curr_speed = speed();
+        telemetry.addData("target speed", launch_speed);
+        telemetry.addData("speed", curr_speed);
+        double power = pid_controller.update(launch_speed, curr_speed);
+        telemetry.addData("power", power);
+
+        launcher_a.setPower(-power);
+        launcher_b.setPower(power);
         ticks_since_ready_launch ++;
     }
 
@@ -98,10 +113,13 @@ public class Launcher {
     }
 
     public boolean isReady(double dist) {
-        double REQUIRED_SPEED_FAR = 3300;
-        double REQUIRED_SPEED_SHORT = 2500;
-        double launch_speed = ((REQUIRED_SPEED_FAR - REQUIRED_SPEED_SHORT) / (DISTANCE_FAR - DISTANCE_CLOSE)) * (dist - DISTANCE_FAR) + REQUIRED_SPEED_FAR;
-        return speed() > launch_speed;
+        double launch_speed = ((LAUNCH_SPEED_FAR - LAUNCH_SPEED_CLOSE) / (DISTANCE_FAR - DISTANCE_CLOSE))
+                * (dist - DISTANCE_FAR) + LAUNCH_SPEED_FAR;
+        return speed() > (launch_speed - 100);
+    }
+
+    public double getPosition() {
+        return launcher_b.getCurrentPosition();
     }
 
 }

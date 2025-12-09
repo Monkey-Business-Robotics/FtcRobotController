@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.TeamCode;
+package org.firstinspires.ftc.TeamCode.auto_red_side;
 
 import static java.lang.Math.abs;
 
@@ -8,6 +8,10 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.PIDCoefficients;
+
+import org.firstinspires.ftc.TeamCode.Launcher;
+import org.firstinspires.ftc.TeamCode.MecanumDriver;
+import org.firstinspires.ftc.TeamCode.PIDControl;
 
 
 @Configurable
@@ -64,22 +68,26 @@ public class AutoRedYieldThenLaunch extends LinearOpMode {
         targetLockPID.reset();
         mecanumDriver.setMode(1);
 
-        launcher.readyLaunch(3.5);
-        sleep(4000);
+        launcher.readyLaunchAuto(3.0);
+        sleep(3000);
         launcher.launchIfReady();
         sleep(1000);
-        launcher.reset();
-        sleep(2000);
+        launcher.readyIntake();
+        sleep(100);
+        launcher.StopIntake();
+        sleep((1000));
         launcher.launchIfReady();
         sleep(1000);
-        launcher.reset();
-        sleep(2000);
+        launcher.readyIntake();
+        sleep(1000);
+        launcher.StopIntake();
+        sleep((1000));
         launcher.launchIfReady();
         sleep(1000);
         launcher.stop();
         launcher.reset();
 
-        mecanumDriver.moveX(300, 0.5);
+        mecanumDriver.moveY(-300, 0.5);
         sleep(2000);
     }
 }

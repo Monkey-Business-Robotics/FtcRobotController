@@ -69,6 +69,7 @@ public class MecanumTeleop extends LinearOpMode {
                 rumbled_unlocked = false;
                 if (!rumbled_locked) {
                     gamepad1.rumble(500);
+                    gamepad2.rumble(500);
                     rumbled_locked = true;
                 }
                 double rotation = targetLockPID.update(0, result.getTx());
@@ -80,6 +81,7 @@ public class MecanumTeleop extends LinearOpMode {
                 rumbled_locked = false;
                 if (!rumbled_unlocked) {
                     gamepad1.rumble(1000);
+                    gamepad2.rumble(1000);
                     rumbled_unlocked = true;
                 }
                 targetLockPID.reset();
@@ -90,21 +92,24 @@ public class MecanumTeleop extends LinearOpMode {
             }
 
             double ta = result.getTa();
+            if (ta == 0) {
+                ta = 3;
+            }
             double dist = pow(2.95 / ta, 0.5);
             telemetry.addData("Distance", dist);
-            if (gamepad1.left_bumper) {
+            if (gamepad2.left_bumper) {
                 launcher.readyLaunch(dist);
             } else {
                 launcher.stop();
             }
 
-            if (gamepad1.right_bumper) {
+            if (gamepad2.a) {
                 launcher.launchIfReady();
             } else {
                 launcher.reset();
             }
 
-            if (gamepad1.x) {
+            if (gamepad2.right_bumper) {
                 launcher.readyIntake();
             } else {
                 launcher.StopIntake();
@@ -112,24 +117,27 @@ public class MecanumTeleop extends LinearOpMode {
             }
 
             if (gamepad1.left_trigger > 0.1) {
-                speed_mult = 1;
-            } else if (gamepad1.right_trigger > 0.1) {
                 speed_mult = 0.25f;
+            } else if (gamepad1.right_trigger > 0.1){
+                speed_mult = 1;
             } else {
                 speed_mult = 0.75f;
             }
 
-            if(launcher.isReady(dist)) {
+            if (launcher.isReady(dist)) {
                 gamepad2.setLedColor(0,1,0,100);
             } else {
                 gamepad2.setLedColor(1,0,0,100);
             }
 
+
             telemetry.addData("Status", "Running");
-            telemetry.addData("Speed", launcher.speed());
+//            telemetry.addData("Speed", launcher.speed());
+            telemetry.addData("Position", launcher.getPosition());
             telemetry.update();
         }
     }
 }
+
 
 

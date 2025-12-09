@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.TeamCode;
+package org.firstinspires.ftc.TeamCode.auto_red_side;
 
 import static java.lang.Math.abs;
 
@@ -9,10 +9,14 @@ import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.PIDCoefficients;
 
+import org.firstinspires.ftc.TeamCode.Launcher;
+import org.firstinspires.ftc.TeamCode.MecanumDriver;
+import org.firstinspires.ftc.TeamCode.PIDControl;
+
 
 @Configurable
-@Autonomous(name = "Blue", group = "Linear Opmode")
-public class AutoBlue extends LinearOpMode {
+@Autonomous(name = "Red", group = "Linear Opmode")
+public class AutoRed extends LinearOpMode {
 
     public static PIDCoefficients targetLockPIDCoeff = new PIDCoefficients(0.020, 0.00074, 0.035);
 
@@ -32,7 +36,7 @@ public class AutoBlue extends LinearOpMode {
          * Configure the limelight & enable pipeline 0
          */
         Limelight3A limelight = hardwareMap.get(Limelight3A.class, "limelight");
-        limelight.pipelineSwitch(4);
+        limelight.pipelineSwitch(3);
         limelight.start();
 
         /*
@@ -61,22 +65,26 @@ public class AutoBlue extends LinearOpMode {
         targetLockPID.reset();
         mecanumDriver.setMode(1);
 
-        launcher.readyLaunchAuto(3.5);
-        sleep(4000);
+        launcher.readyLaunchAuto(3.0);
+        sleep(3000);
         launcher.launchIfReady();
         sleep(1000);
-        launcher.reset();
-        sleep(2000);
+        launcher.readyIntake();
+        sleep(100);
+        launcher.StopIntake();
+        sleep((1000));
         launcher.launchIfReady();
         sleep(1000);
-        launcher.reset();
-        sleep(2000);
+        launcher.readyIntake();
+        sleep(1000);
+        launcher.StopIntake();
+        sleep((1000));
         launcher.launchIfReady();
         sleep(1000);
         launcher.stop();
         launcher.reset();
 
-        mecanumDriver.moveY(300, 0.5);
-        sleep(1000);
+        mecanumDriver.moveY(-300, 0.5);
+        sleep(2000);
     }
 }

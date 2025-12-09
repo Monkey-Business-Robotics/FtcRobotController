@@ -49,7 +49,7 @@ public class PIDControl {
 //        }
 
         // Clamp output to valid motor power range [-1, 1]
-        output = Math.max(-1, Math.min(1, output));
+        output = Math.max(-1.0, Math.min(1.0, output));
 
         // Update previous error for the next cycle
         prevError = error;
